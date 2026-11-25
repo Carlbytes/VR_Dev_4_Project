@@ -75,6 +75,22 @@ namespace StarterAssets
         [Tooltip("For locking the camera position on all axis")]
         public bool LockCameraPosition = false;
 
+        [Header("Sword Swing and Raise Settings")]
+        [Tooltip ("Button to trigger the Sword Raise")]
+        public KeyCode RaiseSwordKey = KeyCode.Alpha1;
+
+        [Tooltip ("Button to triger light swing")]
+        public KeyCode lightSwordAttack = KeyCode.Alpha2;
+
+        [Tooltip ("Button to triger light swing")]
+        public KeyCode heavySwordAttack = KeyCode.Alpha3;
+
+
+        [Header("Ragdoll keybind")]
+        public KeyCode RagdollKey = KeyCode.Q;
+
+
+
         // cinemachine
         private float _cinemachineTargetYaw;
         private float _cinemachineTargetPitch;
@@ -97,6 +113,11 @@ namespace StarterAssets
         private int _animIDJump;
         private int _animIDFreeFall;
         private int _animIDMotionSpeed;
+
+
+        private bool _isRagdoll;
+        private Rigidbody[] _ragdollBodies;
+        private Collider[] _ragdollColliders;
 
 #if ENABLE_INPUT_SYSTEM
         private PlayerInput _playerInput;
