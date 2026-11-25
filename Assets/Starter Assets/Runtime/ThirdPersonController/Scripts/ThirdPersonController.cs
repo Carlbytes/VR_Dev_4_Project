@@ -86,8 +86,16 @@ namespace StarterAssets
         public KeyCode heavySwordAttack = KeyCode.Alpha3;
 
 
-        [Header("Ragdoll keybind")]
-        public KeyCode RagdollKey = KeyCode.Q;
+      [Header("Ragdoll keybind")]
+      public KeyCode RagdollKey = KeyCode.Q;
+
+      [Tooltip("Pelvis root so camera can track position better")]
+      public Transform RagdollPelvis;
+
+      [Tooltip("Offset added to Pelvis.root while ragdolled so the camera doesn't sit on the ground")]
+      public Vector3 RagdollCameraOffset = new Vector3(0.0f, 1.5f, 0.0f);
+
+      private Vector3 _defaultCameraTargetLocalPos;
 
 
 
@@ -113,11 +121,16 @@ namespace StarterAssets
         private int _animIDJump;
         private int _animIDFreeFall;
         private int _animIDMotionSpeed;
+        // Animations moved from blender
+        private int _animIDRaiseSword;
+        private int _animIDLightSwingSword;
+        private int _animIDHeavySwingSword;
 
-
+        //Ragdoll status
         private bool _isRagdoll;
         private Rigidbody[] _ragdollBodies;
         private Collider[] _ragdollColliders;
+
 
 #if ENABLE_INPUT_SYSTEM
         private PlayerInput _playerInput;
@@ -144,22 +157,36 @@ namespace StarterAssets
         }
 
 
-        private void Awake()
-        {
-            // get a reference to our main camera
-            if (_mainCamera == null)
-            {
-                _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
-            }
-        }
+      private void Awake()
+      {
+          if (_mainCamera == null)
+          {
+              _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
+          }
+
+          _animator = GetComponentInChildren<Animator>();
+          _hasAnimator = _animator != null;
+          _ragdollBodies = GetComponentsInChildren<Rigidbody>(true);
+          _ragdollColliders = GetComponentsInChildren<Collider>(true);
+          SetRagdollActive(false);
+      }
 
         private void Start()
         {
             _cinemachineTargetYaw = CinemachineCameraTarget.transform.rotation.eulerAngles.y;
-            
-            _hasAnimator = TryGetComponent(out _animator);
+            _defaultCameraTargetLocalPos = new Vector3(0.0f, 1.5f, 0.0f);
+            CinemachineCameraTarget.transform.localPosition = _defaultCameraTargetLocalPos;
+
+            _animator = GetComponentInChildren<Animator>();
+            _hasAnimator = _animator != null;
+
+
             _controller = GetComponent<CharacterController>();
             _input = GetComponent<StarterAssetsInputs>();
+
+
+
+
 #if ENABLE_INPUT_SYSTEM
             _playerInput = GetComponent<PlayerInput>();
 #else
@@ -173,19 +200,29 @@ namespace StarterAssets
             _fallTimeoutDelta = FallTimeout;
         }
 
-        private void Update()
-        {
-            _hasAnimator = TryGetComponent(out _animator);
+       private void Update()
+       {
+           _animator = GetComponentInChildren<Animator>();
+           _hasAnimator = _animator != null;
 
-            JumpAndGravity();
-            GroundedCheck();
-            Move();
-        }
+           HandleShowcaseInputs();
 
-        private void LateUpdate()
-        {
-            CameraRotation();
-        }
+           if (_isRagdoll) return;
+
+           JumpAndGravity();
+           GroundedCheck();
+           Move();
+       }
+
+   private void LateUpdate()
+   {
+       if (_isRagdoll && RagdollPelvis != null)
+       {
+           CinemachineCameraTarget.transform.position = RagdollPelvis.position + RagdollCameraOffset;
+       }
+
+       CameraRotation();
+   }
 
         private void AssignAnimationIDs()
         {
@@ -194,6 +231,11 @@ namespace StarterAssets
             _animIDJump = Animator.StringToHash("Jump");
             _animIDFreeFall = Animator.StringToHash("FreeFall");
             _animIDMotionSpeed = Animator.StringToHash("MotionSpeed");
+
+            //New animations from blender:
+          _animIDRaiseSword = Animator.StringToHash("RaiseSword");
+          _animIDLightSwingSword = Animator.StringToHash("LightSwingSword");
+          _animIDHeavySwingSword = Animator.StringToHash("HeavySwingSword");
         }
 
         private void GroundedCheck()
@@ -231,6 +273,128 @@ namespace StarterAssets
             CinemachineCameraTarget.transform.rotation = Quaternion.Euler(_cinemachineTargetPitch + CameraAngleOverride,
                 _cinemachineTargetYaw, 0.0f);
         }
+
+
+
+        //New methods for new animations
+     private void HandleShowcaseInputs()
+     {
+     #if ENABLE_INPUT_SYSTEM
+         var keyboard = Keyboard.current;
+         var mouse = Mouse.current;
+         if (keyboard == null) return;
+
+         if (keyboard.qKey.wasPressedThisFrame)
+         {
+             SetRagdollActive(!_isRagdoll);
+         }
+
+         if (_isRagdoll || !_hasAnimator) return;
+
+         if (keyboard.digit1Key.wasPressedThisFrame)
+         {
+             _animator.SetTrigger(_animIDRaiseSword);
+         }
+
+         if (keyboard.digit2Key.wasPressedThisFrame || (mouse != null && mouse.leftButton.wasPressedThisFrame))
+         {
+             _animator.SetTrigger(_animIDLightSwingSword);
+         }
+
+         if (keyboard.digit3Key.wasPressedThisFrame || (mouse != null && mouse.rightButton.wasPressedThisFrame))
+         {
+             _animator.SetTrigger(_animIDHeavySwingSword);
+         }
+     #else
+         if (Input.GetKeyDown(RagdollKey))
+         {
+             SetRagdollActive(!_isRagdoll);
+         }
+
+         if (_isRagdoll || !_hasAnimator) return;
+
+         if (Input.GetKeyDown(RaiseSwordKey))
+         {
+             _animator.SetTrigger(_animIDRaiseSword);
+         }
+
+         if (Input.GetKeyDown(lightSwordAttack) || Input.GetMouseButtonDown(0))
+         {
+             _animator.SetTrigger(_animIDLightSwingSword);
+         }
+
+         if (Input.GetKeyDown(heavySwordAttack))
+         {
+             _animator.SetTrigger(_animIDHeavySwingSword);
+         }
+     #endif
+     }
+
+
+   public void SetRagdollActive(bool active)
+   {
+       _isRagdoll = active;
+
+       if (_ragdollBodies == null || _ragdollBodies.Length == 0)
+           _ragdollBodies = GetComponentsInChildren<Rigidbody>(true);
+
+       if (_ragdollColliders == null || _ragdollColliders.Length == 0)
+           _ragdollColliders = GetComponentsInChildren<Collider>(true);
+
+       Vector3 carryVelocity = (_controller != null && _controller.enabled)
+           ? _controller.velocity
+           : Vector3.zero;
+
+       if (!active && RagdollPelvis != null)
+       {
+           Vector3 standPos = RagdollPelvis.position;
+           if (Physics.Raycast(standPos + Vector3.up * 0.5f, Vector3.down, out RaycastHit hit, 2.0f, GroundLayers, QueryTriggerInteraction.Ignore))
+           {
+               standPos.y = hit.point.y;
+           }
+
+           transform.position = standPos;
+           CinemachineCameraTarget.transform.localPosition = _defaultCameraTargetLocalPos;
+       }
+
+       foreach (Animator anim in GetComponentsInChildren<Animator>(true))
+       {
+           anim.enabled = !active;
+       }
+
+       if (_controller != null)
+       {
+           _controller.enabled = !active;
+       }
+
+       foreach (Rigidbody rb in _ragdollBodies)
+       {
+           if (rb == null || rb.gameObject == gameObject) continue;
+           rb.isKinematic = !active;
+           rb.useGravity = true;
+           rb.detectCollisions = active;
+
+           if (active)
+           {
+               rb.linearVelocity = carryVelocity;
+               rb.angularVelocity = Vector3.zero;
+               rb.WakeUp();
+           }
+       }
+
+       foreach (Collider col in _ragdollColliders)
+       {
+           if (col == null) continue;
+           if (col.gameObject == gameObject)
+           {
+               if (col == _controller) col.enabled = !active;
+           }
+           else
+           {
+               col.enabled = active;
+           }
+       }
+   }
 
         private void Move()
         {
@@ -289,8 +453,14 @@ namespace StarterAssets
             Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
 
             // move the player
-            _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
-                             new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+
+            if (_controller != null && _controller.enabled)
+            {
+                _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
+                                 new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
+            }
+//             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
+//                              new Vector3(0.0f, _verticalVelocity, 0.0f) * Time.deltaTime);
 
             // update animator if using character
             if (_hasAnimator)
