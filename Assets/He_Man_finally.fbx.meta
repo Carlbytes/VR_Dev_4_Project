@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Armature|sword_raise (1)
-      takeName: Armature|sword_raise
+      name: Armature|Sword Swing
+      takeName: Armature|Sword Swing
       internalID: 5435989217927348517
       firstFrame: 0
-      lastFrame: 118
+      lastFrame: 120
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
