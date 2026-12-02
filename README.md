@@ -1,11 +1,8 @@
-<<<<<<< HEAD
 # VR Dev 4 Animation Project
 **Author:** Carl Byrne
 
 ---
 
-=======
->>>>>>> 1a9777299931c52dfbe94541062d1a1f7273cd0c
 ## Controls
 
 | Action | Input |
