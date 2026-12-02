@@ -1,8 +1,11 @@
+<<<<<<< HEAD
 # VR Dev 4 Animation Project
 **Author:** Carl Byrne
 
 ---
 
+=======
+>>>>>>> 1a9777299931c52dfbe94541062d1a1f7273cd0c
 ## Controls
 
 | Action | Input |
@@ -14,6 +17,7 @@
 | **Heavy Sword Swing** | `Right Click` or `3` |
 | **Raise Sword** | `R` or `1` |
 | **Toggle Ragdoll** | `Q` |
+<<<<<<< HEAD
 
 ---
 
@@ -86,3 +90,5 @@ I designed a **1D Blend Tree** so the sword swing animation dynamically swaps de
 Finally, I implemented a toggleable **ragdoll system**. Pressing `Q` disables standard character controls and switches the individual bones to physics-driven rigidbodies that interact with the environment while carrying the player's movement momentum through the fall.
 
 ![Ragdoll Physics Showcase](readmeDocuments/HeManRagdoll.png)
+=======
+>>>>>>> 1a9777299931c52dfbe94541062d1a1f7273cd0c
