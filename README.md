@@ -6,7 +6,6 @@
 ## Controls
 
 | Action | Input |
-| :--- | :--- |
 | **Move** | `WASD` |
 | **Sprint** | `Shift` |
 | **Jump** | `Space` |
@@ -14,7 +13,6 @@
 | **Heavy Sword Swing** | `Right Click` or `3` |
 | **Raise Sword** | `R` or `1` |
 | **Toggle Ragdoll** | `Q` |
-<<<<<<< HEAD
 
 ---
 
