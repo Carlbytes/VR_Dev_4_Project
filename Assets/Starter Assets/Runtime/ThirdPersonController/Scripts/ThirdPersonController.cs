@@ -370,7 +370,7 @@ namespace StarterAssets
 
         private void PlaySwordClip(AudioClip clip, AnimationEvent animationEvent)
         {
-            if (clip != null && animationEvent.animatorClipInfo.weight > 0.5f)
+            if (clip != null && animationEvent.animatorClipInfo.weight > 0.1f)
             {
                 AudioSource.PlayClipAtPoint(clip, transform.position, SwordAudioVolume);
             }

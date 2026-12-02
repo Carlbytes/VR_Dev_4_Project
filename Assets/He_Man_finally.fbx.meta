@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Armature|Sword Swing
-      takeName: Armature|Sword Swing
+      name: Armature|sword_raise (1)
+      takeName: Armature|sword_raise
       internalID: 5435989217927348517
       firstFrame: 0
-      lastFrame: 120
+      lastFrame: 118
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -56,7 +56,7 @@ ModelImporter:
       bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
       curves: []
       events:
-      - time: 0.4225001
+      - time: 0.46303767
         functionName: OnRaiseSword
         data: 
         objectReferenceParameter: {instanceID: 0}
