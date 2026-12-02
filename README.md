@@ -51,7 +51,8 @@ I created several animations in Blender, with these two being the ones I am most
 * **Light Sword Swing**
 
 > **Demo Videos:**  
-> * [Watch Animation](readmeDocuments/HeManAnimation.mp4)
+
+https://github.com/user-attachments/assets/72453ef8-e565-40be-bc09-db1623da2b87
 
 ---
 
