@@ -87,4 +87,3 @@ Finally, I implemented a toggleable **ragdoll system**. Pressing `Q` disables st
 
 ![Ragdoll Physics Showcase](readmeDocuments/HeManRagdoll.png)
 =======
->>>>>>> 1a9777299931c52dfbe94541062d1a1f7273cd0c
